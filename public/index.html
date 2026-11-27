@@ -55,6 +55,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .me{padding:14px;border-radius:22px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12)}
 table{border-collapse:collapse;margin:auto;width:100%}td,th{padding:6px 10px;text-align:center}th{color:var(--y)}tr+tr td{border-top:1px solid rgba(255,255,255,.15)}
 .big{font-size:34px;letter-spacing:10px;font-weight:900;color:var(--y);text-shadow:3px 3px 0 #000;font-family:"Arial Black",sans-serif}
+.card.face,.card.back{background:#222;border:3px solid #fff;border-radius:10px;padding:0}.card svg{width:100%;height:100%;display:block}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{0%{transform:scale(1.7) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+.dealfx .me .hand>div{animation:dealin .55s both}.dealfx .me .hand>div:nth-child(2){animation-delay:.12s}.dealfx .me .hand>div:nth-child(3){animation-delay:.24s}.dealfx .me .hand>div:nth-child(4){animation-delay:.36s}
+@keyframes dealin{from{transform:translateY(-260px) rotate(200deg) scale(.4);opacity:0}}
+.dealfx .opps .hand>div{animation:dealin .55s .2s both}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:99;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.logo span{animation:wob 3s ease-in-out infinite}@keyframes wob{50%{transform:rotate(3deg) scale(1.04)}}
+.status{animation:fadein .4s}@keyframes fadein{from{opacity:0;transform:translateY(6px)}}
+button.red{animation:throb 1.2s infinite}@keyframes throb{50%{transform:scale(1.07)}}
 </style>
 </head><body><div id="app"></div>
 <script>
@@ -65,10 +74,44 @@ let db,ref,unsub,pid=null,S=null,sel=[],first=null,show={},peeked=false,msg='';
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const players=()=>Object.keys(S).filter(k=>k.startsWith('pn_')).map(k=>k.slice(3));
 const nm=p=>esc(S['pn_'+p]||'?');
-const CL=v=>v==0||v==13?'k':['r','y','g','bl'][(v-1)%4];
-const ICON={PEEK:'PEEK',SPY:'SPY',SWAP:'SWAP'};
-const face=c=>`<div class="card face ${CL(c)}"><i>${c}</i><div class="oval"><b>${c}${ACT[c]?`<small>${ACT[c]}</small>`:''}</b></div><u>${c}</u></div>`;
-const back='<div class="card back"><div class="oval"><span>CABO</span></div></div>';
+const F=`font-family="'Segoe Script','Brush Script MT','Snell Roundhand',cursive" font-style="italic"`;
+const tri=(pal,o=0)=>{let s='';for(let r=0;r<7;r++)for(let c=0;c<5;c++){const x=c*20,y=r*21.2,k=r*5+c*3+o;
+ s+=`<polygon points="${x},${y} ${x+20},${y} ${x+(c%2?0:20)},${y+21.2}" fill="${pal[k%pal.length]}"/><polygon points="${x},${y+21.2} ${x+20},${y+21.2} ${x+(c%2?20:0)},${y}" fill="${pal[(k+3)%pal.length]}"/>`}return s};
+const PAL=['#d9542b','#e8a33a','#7a3d8c','#2c7a6a','#b8325a','#4a5fa8','#f0c24a','#8a2b3a'];
+const txt=(t,y,f,st='')=>`<text x="50" y="${y}" text-anchor="middle" font-size="25" fill="${f}" ${st} ${F}>${t}</text>`;
+const asp=(x,t)=>`<rect x="${x-7}" y="${t+22}" width="14" height="${130-t-22}" fill="#6aa84f" stroke="#222" stroke-width="1.5"/><ellipse cx="${x}" cy="${t+12}" rx="10" ry="18" fill="#5c9a47" stroke="#222" stroke-width="1.5"/><path d="M${x-6} ${t+6}h12M${x-7} ${t+14}h14M${x-6} ${t+22}h12" stroke="#2c5a2c" stroke-width="1.5"/>`;
+const bird=(x,y,f)=>`<g transform="translate(${x} ${y})"><path d="M0 0L14-8L28-2L22 6L34 10L10 12Z" fill="${f}" stroke="#222" stroke-width="1"/><circle cx="22" cy="0" r="1.5" fill="#222"/></g>`;
+const umb=(x,y,r,c)=>`<path d="M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}Z" fill="${c}" stroke="#222"/><path d="M${x} ${y}V${y+18}" stroke="#222" stroke-width="2"/><rect x="${x-3}" y="${y+10}" width="7" height="12" fill="#d9a0c8" opacity=".8"/>`;
+const mouse=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="13" ry="7" fill="#b89aa8" stroke="#333"/><circle cx="11" cy="0" r="4.5" fill="#b89aa8" stroke="#333"/><path d="M-13 0Q-26 -4 -30 6" stroke="#b89aa8" stroke-width="2" fill="none"/></g>`;
+const koi=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="22" ry="10" fill="#e8b878" stroke="#333"/><path d="M20 0L34-9V9Z" fill="#c9825a" stroke="#333"/><circle cx="-14" cy="-3" r="1.8" fill="#222"/><path d="M-4 -9Q2 -3 -2 0" stroke="#554" fill="none"/></g>`;
+const flw=(x,y)=>`<g fill="#fff" opacity=".92"><circle cx="${x}" cy="${y-6}" r="5"/><circle cx="${x+6}" cy="${y}" r="5"/><circle cx="${x}" cy="${y+6}" r="5"/><circle cx="${x-6}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="3" fill="#b79ad0"/></g>`;
+const leaves=()=>[...Array(28)].map((_,i)=>{const x=(i*37)%96+2,y=(i*53)%140+4;return`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" transform="rotate(${i*40} ${x} ${y})" fill="${['#9fc4d8','#c9b4e0','#e8d8a0','#a8d8b8','#e8b0c0'][i%5]}" opacity=".8"/>`}).join('');
+const bg=c=>`<rect width="100" height="148" fill="${c}"/>`;
+const ART={
+0:bg('#1c1533')+`<g fill="none" stroke-width="5"><path d="M100 78A48 48 0 0 0 52 148" stroke="#e54"/><path d="M100 90A36 36 0 0 0 64 148" stroke="#fb4"/><path d="M100 102A24 24 0 0 0 76 148" stroke="#4b6"/></g><g fill="#e7e0f5"><circle cx="10" cy="128" r="14"/><circle cx="30" cy="136" r="13"/><circle cx="90" cy="12" r="13"/><circle cx="70" cy="6" r="12"/></g><path d="M40 52L72 12L54 58Z" fill="#f5b97a" stroke="#222"/><path d="M18 72C20 54 42 50 56 58C70 64 74 78 66 88C60 96 52 100 44 96C38 102 24 98 20 88Z" fill="#f3f1dc" stroke="#222" stroke-width="1.2"/><path d="M50 54C60 62 70 76 62 92C72 82 76 64 60 50Z" fill="#cfa0c8"/><path d="M28 58L24 44L38 54Z" fill="#f3f1dc" stroke="#222"/><circle cx="32" cy="72" r="2.5" fill="#222"/>`,
+1:bg('#3b3438')+`<path d="M62 10C98 40 92 100 46 138C8 104 16 44 62 10Z" fill="#a8623b" stroke="#111" stroke-width="2"/><path d="M52 40L84 50M44 62L88 74M36 84L84 98M30 104L70 118" stroke="#e0a860" stroke-width="3" opacity=".6"/><path d="M62 10C56 50 44 100 24 132" stroke="#111" stroke-width="3" fill="none"/><circle cx="58" cy="100" r="8" fill="#e5483d" stroke="#111"/><circle cx="55" cy="98" r="2" fill="#3a6bd8"/><circle cx="61" cy="103" r="2" fill="#3a6bd8"/>`,
+2:bg('#ece4f0')+`<path d="M50 44C40 30 34 40 50 58C66 40 60 30 50 44Z" fill="#a9c4e6"/><path d="M10 130V72L12 46H26L28 66L46 72V130H36V98H20V130Z" fill="#a584a8"/><path d="M90 130V72L88 46H74L72 66L54 72V130H64V98H80V130Z" fill="#a584a8"/><circle cx="22" cy="80" r="3" fill="#fff"/><circle cx="78" cy="80" r="3" fill="#fff"/><path d="M14 88Q32 100 48 86M86 88Q68 100 52 86" stroke="#fff" stroke-width="3" fill="none"/>`,
+3:bg('#efd5c8')+asp(22,22)+asp(50,56)+asp(78,10)+`<rect y="128" width="100" height="20" fill="#7a4a3a"/>`,
+4:bg('#33524a')+`<path d="M50 148V90L18 48M50 100L84 60M50 122L28 100M50 90L60 30" stroke="#1d1830" stroke-width="5" fill="none"/>`+leaves()+bird(6,100,'#f4b040')+bird(30,52,'#f4b040')+bird(58,72,'#ee6a3a')+bird(62,10,'#ee6a3a'),
+5:bg('#4c58a0')+umb(24,40,22,'#e8c85a')+umb(70,34,24,'#c8a0e0')+umb(40,92,26,'#68b8a0')+umb(84,110,18,'#e08a5a')+umb(14,128,16,'#8a9ae0'),
+6:bg('#17172a')+`<circle cx="50" cy="74" r="50" fill="#c9bb5a" opacity=".55"/><rect x="36" y="56" width="28" height="38" rx="3" fill="#cdb98a" stroke="#222" stroke-width="1.5"/><rect x="44" y="62" width="12" height="8" fill="#f2d33a"/><path d="M38 78H62M40 86H60" stroke="#222"/>`+mouse(26,34,35)+mouse(74,30,145)+mouse(14,80,0)+mouse(88,86,180)+mouse(28,124,-35)+mouse(74,122,215),
+7:`<defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f5aa6"/><stop offset="1" stop-color="#d98aa6"/></linearGradient></defs><rect width="100" height="148" fill="url(#g7)"/>`+koi(34,28,-25)+koi(72,20,200)+koi(30,86,-10)+koi(72,122,120)+koi(32,128,-60)+flw(30,14)+flw(78,84)+flw(18,60)+txt('Peek',82,'#fff'),
+8:bg('#c4dde4')+[...Array(18)].map((_,i)=>`<line x1="50" y1="74" x2="${50+90*Math.cos(i*.35)}" y2="${74+90*Math.sin(i*.35)}" stroke="#fff" stroke-width="3" opacity=".55"/>`).join('')+`<g fill="none" stroke-linecap="round"><path d="M30 0Q60 30 40 60T70 110" stroke="#f0b890" stroke-width="9"/><path d="M30 0Q60 30 40 60T70 110" stroke="#f4f4ec" stroke-width="5"/><path d="M0 120Q30 90 60 110T100 100" stroke="#f0b890" stroke-width="9"/><path d="M0 120Q30 90 60 110T100 100" stroke="#f4f4ec" stroke-width="5"/><path d="M100 10Q70 20 80 50" stroke="#f0b890" stroke-width="8"/></g>`+txt('Peek',82,'#111'),
+9:bg('#8a7a99')+`<circle cx="30" cy="42" r="21" fill="#9fc5d8" stroke="#eee" stroke-width="4"/><circle cx="70" cy="42" r="21" fill="#e8c898" stroke="#eee" stroke-width="4"/><path d="M50 40Q50 34 52 40" stroke="#eee" stroke-width="3"/><path d="M50 88C40 78 20 80 8 94C24 92 32 100 50 104C68 100 76 92 92 94C80 80 60 78 50 88Z" fill="#c9c4cc" stroke="#444" stroke-width="1.5"/>`+txt('Spy',134,'#111'),
+10:bg('#8e8a96')+`<path d="M28 58Q26 22 50 22Q74 22 72 58Z" fill="#3a2a4a"/><rect x="27" y="48" width="46" height="11" fill="#d8d0dc"/><path d="M10 64Q50 72 90 64" stroke="#222" stroke-width="3" fill="none"/><path d="M50 98L22 84V112Z M50 98L78 84V112Z" fill="#d9cdb8" stroke="#333"/><circle cx="50" cy="98" r="8" fill="#b9a9c8" stroke="#333"/>`+txt('Spy',134,'#111'),
+11:bg('#2c5568')+`<path d="M20 74L24 28Q40 22 44 44H56Q60 22 76 28L80 74Q84 112 50 118Q16 112 20 74Z" fill="#7a3c3c" stroke="#222" stroke-width="1.5"/><ellipse cx="50" cy="82" rx="20" ry="14" fill="#e2c9a0"/><circle cx="38" cy="56" r="7" fill="#fff"/><circle cx="62" cy="56" r="7" fill="#fff"/><circle cx="39" cy="57" r="3.5" fill="#222"/><circle cx="61" cy="57" r="3.5" fill="#222"/><ellipse cx="50" cy="72" rx="7" ry="5" fill="#222"/><rect x="20" y="86" width="60" height="10" rx="5" fill="#f4f0ee" stroke="#222"/><circle cx="20" cy="86" r="5" fill="#f4f0ee" stroke="#222"/><circle cx="20" cy="98" r="5" fill="#f4f0ee" stroke="#222"/><circle cx="80" cy="86" r="5" fill="#f4f0ee" stroke="#222"/><circle cx="80" cy="98" r="5" fill="#f4f0ee" stroke="#222"/>`+txt('Swap',138,'#fff'),
+12:tri(PAL)+txt('Swap',82,'#fff'),
+13:bg('#1d1233')+`<ellipse cx="50" cy="74" rx="46" ry="66" fill="#2a1a4a"/><path d="M30 58H70Q76 62 76 72V120Q76 132 64 132H36Q24 132 24 120V72Q24 62 30 58Z" fill="#f4f4f6" stroke="#222" stroke-width="1.5"/><rect x="37" y="46" width="26" height="12" fill="#e8e8ea" stroke="#222"/><path d="M42 46L46 22Q50 14 54 22L58 46Z" fill="#f2a24a" stroke="#222"/><g fill="none" stroke-width="4"><path d="M34 114A16 16 0 0 1 66 114" stroke="#e54"/><path d="M39 114A11 11 0 0 1 61 114" stroke="#fb4"/><path d="M44 114A6 6 0 0 1 56 114" stroke="#46c"/></g><g fill="#f3e9a0"><circle cx="38" cy="122" r="8"/><circle cx="50" cy="124" r="9"/><circle cx="62" cy="122" r="8"/></g>`};
+const NUMC=['#6aa7e0','#ddd','#555','#222','#e9d05a','#e8e0f8','#e8d9a0','#fff','#7080a8','#222','#222','#fff','#fff','#6ab0f0'];
+const face=c=>{const f=NUMC[c];return`<div class="card face"><svg viewBox="0 0 100 148" preserveAspectRatio="xMidYMid slice">${ART[c]}<text x="6" y="19" font-size="16" fill="${f}" stroke="rgba(0,0,0,.35)" stroke-width=".6" ${F}>${c}</text><text x="94" y="129" font-size="16" fill="${f}" stroke="rgba(0,0,0,.35)" stroke-width=".6" transform="rotate(180 94 129)" ${F}>${c}</text></svg></div>`};
+const back=`<div class="card back"><svg viewBox="0 0 100 148" preserveAspectRatio="xMidYMid slice">${tri(['#2b1650','#3d2070','#5a2a6e','#22305e'],2)}<ellipse cx="50" cy="74" rx="36" ry="20" fill="#1a0b2e" opacity=".85"/>${txt('Cabo',83,'#fff')}</svg></div>`;
+const confetti=()=>{for(let i=0;i<70;i++){const d=document.createElement('div');d.className='cf';d.style.cssText=`left:${Math.random()*100}vw;background:${['#ed1c24','#ffde00','#2e9e4f','#0a66c2','#fff'][i%5]};animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*2}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),5000)}};
+let throwin=false,lastKey=null,lastPhase=null,dealFx=false;
+function throwCard(i){const hand=[...S.hands[pid]],top=S.discard[S.discard.length-1],name=S['pn_'+pid];throwin=false;
+  if(hand[i]===null||hand[i]===undefined)return render();
+  if(hand[i]===top){hand[i]=null;return save({hands:{...S.hands,[pid]:hand},discard:[...S.discard,top],log:log(`⚡ ${name} wirft eine ${top} rein!`)})}
+  const[c,deck,dis]=drawCard();hand.push(c);
+  save({hands:{...S.hands,[pid]:hand},deck,discard:dis,log:log(`❌ ${name} lag daneben (${S.hands[pid][i]}) – Strafkarte!`)})}
 const save=p=>ref.update(p);
 const log=t=>[...(S.log||[]),t].slice(-4);
 
@@ -121,6 +164,9 @@ document.addEventListener('click',async e=>{
   if(a=='start'){const o=shuffle(players());return save({order:o,round:1,scores:Object.fromEntries(o.map(p=>[p,0])),...deal(0,o)})}
   if(a=='next'){peeked=false;return save({...deal(S.starter),round:S.round+1})}
   if(a=='again'){peeked=false;return save({phase:'lobby'})}
+  if(a=='tin'){throwin=!throwin;return render()}
+  if(a=='kami'&&S.phase=='play'){throwin=false;return finishRound({...S,caboBy:pid,log:log(`🔥 ${S['pn_'+pid]} macht KAMIKAZE!`)})}
+  if(a=='slot'&&throwin&&el.dataset.p==pid&&S.phase=='play')return throwCard(+el.dataset.i);
   if(a=='peek2'){peeked=true;S.hands[pid].slice(0,2).forEach((c,i)=>flash(pid+':'+i,1));return}
   if(!my)return;
   if(a=='draw'&&S.step=='start'){const[c,deck,dis]=drawCard();return save({deck,discard:dis,drawn:{c,src:'deck'},step:'hold'})}
@@ -143,13 +189,15 @@ function handHTML(p,mine){const h=S.hands[p],end=S.phase!=='play',my=S.order[S.t
   return`<div class="hand">`+h.map((c,i)=>{if(c===null)return'<div class="card ghost"></div>';
     const vis=end||show[p+':'+i];let cls='',att='';
     const ok=my&&((S.step=='hold'&&mine)||(S.step=='act'&&((S.act.t=='PEEK'&&mine)||(S.act.t=='SPY'&&!mine)||(S.act.t=='SWAP'&&(mine||first!==null)))));
-    if(ok){cls='clk';att=`data-a="slot" data-p="${p}" data-i="${i}"`}
+    const tin=throwin&&mine&&S.phase=='play';if(ok||tin){cls='clk';att=`data-a="slot" data-p="${p}" data-i="${i}"`}
     if(mine&&(sel.includes(i)||first===i))cls+=' sel';
     return`<div class="${cls}" ${att}>${vis?face(c):back}</div>`}).join('')+`</div>`}
 
 function render(){
   if(!S||!S.phase){app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><input id="nm" placeholder="Dein Name" maxlength="14"><button data-a="create">Neuen Raum erstellen</button><input id="cd" placeholder="Raumcode der Freunde" maxlength="4" style="text-transform:uppercase"><button class="sec" data-a="join">Raum beitreten</button><div>${esc(msg)}</div></div>`;return}
   if(S.phase=='lobby'){const ps=players();app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><div>Raumcode – schick ihn deinen Freunden:</div><div class="big" style="text-align:center">${esc(S.code)}</div>${ps.map(p=>`<div>🎴 ${nm(p)}${p==S.host?' (Host)':''}</div>`).join('')}${S.host==pid?`<button data-a="start" ${ps.length<2?'disabled':''}>Spiel starten (2–5 Spieler)</button>`:'<div>Warte auf den Host…</div>'}</div>`;return}
+  const topKey=S.discard.length+':'+S.discard[S.discard.length-1],popit=lastKey!==null&&topKey!==lastKey;lastKey=topKey;
+  if(S.phase!==lastPhase){if(S.phase=='roundEnd'||S.phase=='gameEnd')setTimeout(confetti,200);if(S.phase=='play')dealFx=true;lastPhase=S.phase}
   const my=S.order[S.turn]===pid&&S.phase==='play',cur=S.order[S.turn];
   let st='';
   if(S.phase=='play'){
@@ -165,14 +213,16 @@ function render(){
   if(my&&S.step=='start')ctrl=`<button class="red" data-a="cabo">CABO!</button>`;
   if(my&&S.step=='hold'){ctrl=`<button data-a="confirm" ${sel.length?'':'disabled'}>Tauschen (${sel.length})</button>`+(S.drawn.src=='deck'?`<button class="sec" data-a="drop">Abwerfen</button>`:'')+(S.drawn.src=='deck'&&ACT[S.drawn.c]?`<button class="red" data-a="useact">${ACT[S.drawn.c]} nutzen</button>`:'')}
   if(!peeked&&S.phase=='play'&&S.round_peek!==0)ctrl+=`<button class="sec" data-a="peek2">👀 Meine 2 Karten merken</button>`;
+  if(S.phase=='play'){ctrl+=`<button class="sec" data-a="tin">⚡ Reinwerfen${throwin?' (aktiv)':''}</button>`;const hh=S.hands[pid].filter(c=>c!==null);if(hh.length==4&&hh.filter(c=>c==12).length==2&&hh.filter(c=>c==13).length==2)ctrl+=`<button class="red" data-a="kami">🔥 KAMIKAZE!</button>`}
   let over='';
   if(S.phase!='play'){const o=S.order;over=`<div class="panel" style="max-width:520px"><b style="text-align:center">${S.phase=='gameEnd'?'🏆 Spielende':'Runde '+S.round+' vorbei'}${S.kami?' – KAMIKAZE!':''}</b><table><tr><th></th><th>Karten</th><th>Runde</th><th>Gesamt</th></tr>${o.map(p=>`<tr><td>${nm(p)}</td><td>${S.sums[p]}</td><td>${S.rp[p]}</td><td>${S.scores[p]}</td></tr>`).join('')}</table>${S.phase=='gameEnd'?`<div style="text-align:center">Gewinner: <b>${nm(o.reduce((a,b)=>S.scores[a]<=S.scores[b]?a:b))}</b></div>`:''}${S.host==pid?`<button data-a="${S.phase=='gameEnd'?'again':'next'}">${S.phase=='gameEnd'?'Zurück zur Lobby':'Nächste Runde'}</button>`:'<div style="text-align:center">Warte auf den Host…</div>'}</div>`}
   app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="opps">${opps}</div>
   <div class="center"><div class="pile"><div class="${my&&S.step=='start'?'clk':''}" data-a="draw">${back}</div>Ziehstapel (${S.deck.length})</div>
-  <div class="pile"><div class="${my&&S.step=='start'?'clk':''}" data-a="take">${top!==undefined?face(top):''}</div>Ablage</div>${held}</div>
-  <div class="status">${st}</div>${over}
+  <div class="pile"><div class="${my&&S.step=='start'?'clk':''}${popit?' pop':''}" data-a="take">${top!==undefined?face(top):''}</div>Ablage</div>${held}</div>
+  <div class="status">${throwin?'⚡ Tippe eine deiner Karten an, die so hoch ist wie die oberste Ablagekarte!':st}</div>${over}
   <div class="me ${my?'turn':''}"><div class="name" data-i="${nm(pid).charAt(0).toUpperCase()}">${nm(pid)} <small>${S.scores[pid]} P.</small></div>${handHTML(pid,true)}<div class="row" style="margin-top:12px">${ctrl}</div></div>
   <div class="log">${(S.log||[]).map(esc).join('<br>')}</div>`;
+  app.className=dealFx?'dealfx':'';dealFx=false;
 }
 
 // ---- Verbindung zum eigenen Server (ersetzt die Claude-Datenbank) ----
