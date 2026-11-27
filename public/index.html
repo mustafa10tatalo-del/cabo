@@ -142,10 +142,11 @@ function finishRound(T){const hands=T.hands,sums={};T.order.forEach(p=>sums[p]=h
   if(kami){T.order.forEach(p=>rp[p]=p==kami?0:50)}
   else if(win.includes(T.caboBy)){T.order.forEach(p=>rp[p]=p==T.caboBy?0:sums[p])}
   else{T.order.forEach(p=>rp[p]=win.includes(p)?0:sums[p]+(p==T.caboBy?5:0))}
-  const scores={...T.scores};T.order.forEach(p=>{scores[p]=(scores[p]||0)+rp[p];if(scores[p]==100)scores[p]=50});
+  const notes={};if(kami)notes[kami]='🔥 Kamikaze';else if(T.caboBy)notes[T.caboBy]=win.includes(T.caboBy)?'🔔 Cabo ✓':'🔔 Cabo ✗ +5';
+  const scores={...T.scores};T.order.forEach(p=>{scores[p]=(scores[p]||0)+rp[p];if(scores[p]==100){scores[p]=50;notes[p]=(notes[p]||'')+' 100 → 50'}});
   const over=T.order.some(p=>scores[p]>=101);
   const starter=T.order.indexOf(kami||(win.includes(T.caboBy)?T.caboBy:win[0]));
-  save({hands,deck:T.deck,discard:T.discard,rp,scores,sums,starter,kami:kami||null,phase:over?'gameEnd':'roundEnd',log:T.log,drawn:null,act:null,step:'start'})}
+  save({hands,deck:T.deck,discard:T.discard,rp,scores,sums,notes,starter,kami:kami||null,phase:over?'gameEnd':'roundEnd',log:T.log,drawn:null,act:null,step:'start'})}
 
 function replace(){const p=pid,hand=[...S.hands[p]],held=S.drawn.c,dis=[...S.discard],vals=sel.map(i=>hand[i]);let t;
   if(sel.length==1){dis.push(hand[sel[0]]);hand[sel[0]]=held;t=`${S['pn_'+p]} tauscht eine Karte.`}
@@ -195,7 +196,7 @@ function handHTML(p,mine){const h=S.hands[p],end=S.phase!=='play',my=S.order[S.t
 
 function render(){
   if(!S||!S.phase){app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><input id="nm" placeholder="Dein Name" maxlength="14"><button data-a="create">Neuen Raum erstellen</button><input id="cd" placeholder="Raumcode der Freunde" maxlength="4" style="text-transform:uppercase"><button class="sec" data-a="join">Raum beitreten</button><div>${esc(msg)}</div></div>`;return}
-  if(S.phase=='lobby'){const ps=players();app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><div>Raumcode – schick ihn deinen Freunden:</div><div class="big" style="text-align:center">${esc(S.code)}</div>${ps.map(p=>`<div>🎴 ${nm(p)}${p==S.host?' (Host)':''}</div>`).join('')}${S.host==pid?`<button data-a="start" ${ps.length<2?'disabled':''}>Spiel starten (2–5 Spieler)</button>`:'<div>Warte auf den Host…</div>'}</div>`;return}
+  if(S.phase=='lobby'){const ps=players();app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><details><summary style="cursor:pointer;font-weight:900">📖 Regeln &amp; Punkte</summary><div style="font-size:13px;line-height:1.5;margin-top:8px">Ziel: am Ende die wenigsten Punkte. Kartenwert = Zahl.<br>• <b>Zug:</b> Ablage nehmen &amp; tauschen, oder ziehen (tauschen / abwerfen / Aktion: 7-8 Peek, 9-10 Spy, 11-12 Swap), oder <b>CABO</b> sagen.<br>• <b>Gleiche Karten:</b> 2-4 gleiche eigene Karten gegen die gezogene tauschen – die gleichen werden abgeworfen.<br>• <b>Rundenende:</b> Nach CABO ist jeder noch einmal dran. Niedrigste Summe = 0 Punkte, alle anderen ihre Summe. Hat der Ansager nicht die niedrigste Summe, +5. Bei Gleichstand gewinnt der Ansager.<br>• <b>Kamikaze:</b> zwei 12er + zwei 13er = 0, alle anderen 50.<br>• <b>Genau 100</b> Punkte = zurück auf 50. Ab 101 endet das Spiel, wer am wenigsten hat, gewinnt.</div></details><div>Raumcode – schick ihn deinen Freunden:</div><div class="big" style="text-align:center">${esc(S.code)}</div>${ps.map(p=>`<div>🎴 ${nm(p)}${p==S.host?' (Host)':''}</div>`).join('')}${S.host==pid?`<button data-a="start" ${ps.length<2?'disabled':''}>Spiel starten (2–5 Spieler)</button>`:'<div>Warte auf den Host…</div>'}</div>`;return}
   const topKey=S.discard.length+':'+S.discard[S.discard.length-1],popit=lastKey!==null&&topKey!==lastKey;lastKey=topKey;
   if(S.phase!==lastPhase){if(S.phase=='roundEnd'||S.phase=='gameEnd')setTimeout(confetti,200);if(S.phase=='play')dealFx=true;lastPhase=S.phase}
   const my=S.order[S.turn]===pid&&S.phase==='play',cur=S.order[S.turn];
@@ -203,7 +204,7 @@ function render(){
   if(S.phase=='play'){
     if(!my)st=`${nm(cur)} ist dran…`;
     else if(S.step=='start')st='Du bist dran: Karte ziehen, Ablage nehmen oder CABO sagen.';
-    else if(S.step=='hold')st=`Gezogene Karte: ${S.drawn.c}. Wähle 1 eigene Karte zum Tauschen (oder mehrere gleiche) und bestätige.`;
+    else if(S.step=='hold')st=`Gezogene Karte: ${S.drawn.c}. Tippe 1 Karte zum Tauschen – oder 2 bis 4 GLEICHE Karten: Die wandern auf die Ablage, die gezogene Karte ersetzt sie (du hast weniger Karten!).`;
     else st={PEEK:'Peek: tippe eine eigene Karte an.',SPY:'Spy: tippe eine Karte eines Gegners an.',SWAP:'Swap: tippe erst eine eigene, dann eine gegnerische Karte.'}[S.act.t];
     if(S.caboBy)st=`🔔 ${nm(S.caboBy)} hat CABO gesagt! `+st}
   const opps=S.order.filter(p=>p!=pid).map(p=>`<div class="seat ${p==cur&&S.phase=='play'?'turn':''}"><div class="name" data-i="${nm(p).charAt(0).toUpperCase()}">${nm(p)} <small>${S.scores[p]} P.</small></div>${handHTML(p,false)}</div>`).join('');
@@ -211,11 +212,11 @@ function render(){
   let held='';if(my&&S.step=='hold'){held=`<div class="held pile">${face(S.drawn.c)}<div>in der Hand</div></div>`}
   let ctrl='';
   if(my&&S.step=='start')ctrl=`<button class="red" data-a="cabo">CABO!</button>`;
-  if(my&&S.step=='hold'){ctrl=`<button data-a="confirm" ${sel.length?'':'disabled'}>Tauschen (${sel.length})</button>`+(S.drawn.src=='deck'?`<button class="sec" data-a="drop">Abwerfen</button>`:'')+(S.drawn.src=='deck'&&ACT[S.drawn.c]?`<button class="red" data-a="useact">${ACT[S.drawn.c]} nutzen</button>`:'')}
+  if(my&&S.step=='hold'){ctrl=`<button data-a="confirm" ${sel.length?'':'disabled'}>${sel.length>1?'Gleiche abwerfen':'Tauschen'} (${sel.length})</button>`+(S.drawn.src=='deck'?`<button class="sec" data-a="drop">Abwerfen</button>`:'')+(S.drawn.src=='deck'&&ACT[S.drawn.c]?`<button class="red" data-a="useact">${ACT[S.drawn.c]} nutzen</button>`:'')}
   if(!peeked&&S.phase=='play'&&S.round_peek!==0)ctrl+=`<button class="sec" data-a="peek2">👀 Meine 2 Karten merken</button>`;
   if(S.phase=='play'){ctrl+=`<button class="sec" data-a="tin">⚡ Reinwerfen${throwin?' (aktiv)':''}</button>`;const hh=S.hands[pid].filter(c=>c!==null);if(hh.length==4&&hh.filter(c=>c==12).length==2&&hh.filter(c=>c==13).length==2)ctrl+=`<button class="red" data-a="kami">🔥 KAMIKAZE!</button>`}
   let over='';
-  if(S.phase!='play'){const o=S.order;over=`<div class="panel" style="max-width:520px"><b style="text-align:center">${S.phase=='gameEnd'?'🏆 Spielende':'Runde '+S.round+' vorbei'}${S.kami?' – KAMIKAZE!':''}</b><table><tr><th></th><th>Karten</th><th>Runde</th><th>Gesamt</th></tr>${o.map(p=>`<tr><td>${nm(p)}</td><td>${S.sums[p]}</td><td>${S.rp[p]}</td><td>${S.scores[p]}</td></tr>`).join('')}</table>${S.phase=='gameEnd'?`<div style="text-align:center">Gewinner: <b>${nm(o.reduce((a,b)=>S.scores[a]<=S.scores[b]?a:b))}</b></div>`:''}${S.host==pid?`<button data-a="${S.phase=='gameEnd'?'again':'next'}">${S.phase=='gameEnd'?'Zurück zur Lobby':'Nächste Runde'}</button>`:'<div style="text-align:center">Warte auf den Host…</div>'}</div>`}
+  if(S.phase!='play'){const o=S.order;over=`<div class="panel" style="max-width:520px"><b style="text-align:center">${S.phase=='gameEnd'?'🏆 Spielende':'Runde '+S.round+' vorbei'}${S.kami?' – KAMIKAZE!':''}</b><table><tr><th></th><th>Karten</th><th>Runde</th><th>Gesamt</th><th></th></tr>${o.map(p=>`<tr><td>${nm(p)}</td><td>${S.sums[p]}</td><td>${S.rp[p]}</td><td>${S.scores[p]}</td><td>${esc((S.notes||{})[p]||'')}</td></tr>`).join('')}</table>${S.phase=='gameEnd'?`<div style="text-align:center">Gewinner: <b>${nm(o.reduce((a,b)=>S.scores[a]<=S.scores[b]?a:b))}</b></div>`:''}${S.host==pid?`<button data-a="${S.phase=='gameEnd'?'again':'next'}">${S.phase=='gameEnd'?'Zurück zur Lobby':'Nächste Runde'}</button>`:'<div style="text-align:center">Warte auf den Host…</div>'}</div>`}
   app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="opps">${opps}</div>
   <div class="center"><div class="pile"><div class="${my&&S.step=='start'?'clk':''}" data-a="draw">${back}</div>Ziehstapel (${S.deck.length})</div>
   <div class="pile"><div class="${my&&S.step=='start'?'clk':''}${popit?' pop':''}" data-a="take">${top!==undefined?face(top):''}</div>Ablage</div>${held}</div>
