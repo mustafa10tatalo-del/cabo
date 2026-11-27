@@ -3,57 +3,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cabo Online</title>
 <style>
-:root{color-scheme:dark;--bg:#12081f;--ink:#fff;--acc:#fbbf24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--r:#ed1c24;--y:#ffde00;--g:#2e9e4f;--b:#0a66c2;--k:#1b1b1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:radial-gradient(ellipse at 50% 40%,#3b1a63 0%,#1d0d36 55%,#0c0516 100%);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;min-height:100vh}
-#app{max-width:980px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
-h1{font-size:34px;margin:0;text-align:center;letter-spacing:4px;color:var(--acc);text-shadow:0 3px 0 #7c2d12}
-.panel{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;max-width:420px;margin:20px auto;width:100%}
-input{padding:12px;border-radius:12px;border:2px solid #6d28d9;background:#1e1038;color:#fff;font-size:16px;width:100%}
-button{padding:12px 18px;border-radius:999px;border:0;font-weight:700;font-size:15px;background:var(--acc);color:#3b1a00;cursor:pointer;box-shadow:0 4px 0 #b45309}
-button.sec{background:#7c3aed;color:#fff;box-shadow:0 4px 0 #4c1d95}
-button.red{background:#e53935;color:#fff;box-shadow:0 4px 0 #8e1c1a}
-button:disabled{opacity:.4}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-.opps{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.seat{padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center}
-.seat.turn,.me.turn{outline:3px solid var(--acc);box-shadow:0 0 18px var(--acc)}
-.name{font-weight:700;font-size:14px;margin-bottom:6px}
-.hand{display:flex;gap:6px;justify-content:center}
-.card{width:64px;height:92px;border-radius:9px;border:3px solid #fff;position:relative;color:#fff;font-weight:900;box-shadow:0 3px 6px rgba(0,0,0,.5);user-select:none;flex:none;overflow:hidden}
-.me .card{width:76px;height:110px}
-.card.back{background:conic-gradient(from 30deg,#e0662e,#7c2d8e,#1e5fa8,#d6a21f,#c43d3d,#e0662e);display:flex;align-items:center;justify-content:center}
-.card.back span{background:#1a0b2e;padding:3px 5px;border-radius:6px;font-size:11px;letter-spacing:1px;transform:rotate(-20deg)}
-.card.ghost{border:2px dashed rgba(255,255,255,.2);background:transparent;box-shadow:none}
-.card.face i,.card.face u{position:absolute;font-style:normal;font-size:14px;text-decoration:none}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;min-height:100vh;
+background:radial-gradient(circle at 15% 20%,rgba(237,28,36,.25),transparent 40%),radial-gradient(circle at 85% 25%,rgba(255,222,0,.15),transparent 40%),radial-gradient(circle at 80% 85%,rgba(10,102,194,.3),transparent 45%),radial-gradient(circle at 15% 85%,rgba(46,158,79,.25),transparent 45%),#0e1220}
+#app{max-width:1000px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+.logo{display:flex;justify-content:center;margin:4px 0}
+.logo span{background:var(--r);color:var(--y);font:italic 900 40px/1 "Arial Black",Impact,sans-serif;padding:10px 34px;border-radius:50%/60%;border:5px solid #fff;letter-spacing:2px;text-shadow:3px 3px 0 #000;transform:rotate(-4deg);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.panel{background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.15);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px;max-width:440px;margin:10px auto;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+input{padding:14px;border-radius:14px;border:3px solid #fff;background:#fff;color:#111;font-size:16px;font-weight:700;width:100%;outline:0}
+input:focus{border-color:var(--y)}
+button{padding:13px 22px;border-radius:999px;border:3px solid #fff;font-weight:900;font-size:15px;background:var(--y);color:#111;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .1s;text-transform:uppercase;letter-spacing:.5px}
+button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+button.sec{background:var(--b);color:#fff}button.red{background:var(--r);color:var(--y);font-size:18px;text-shadow:1px 1px 0 #000}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.opps{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.seat{padding:10px 12px;border-radius:18px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12);text-align:center;transition:.2s}
+.seat.turn,.me.turn{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,0,.35),0 0 26px var(--y);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,222,0,.2),0 0 36px var(--y)}}
+.name{font-weight:900;font-size:14px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.name::before{content:attr(data-i);width:26px;height:26px;border-radius:50%;background:var(--b);border:2px solid #fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.name small{background:var(--y);color:#111;border-radius:99px;padding:2px 9px;font-size:12px}
+.hand{display:flex;gap:7px;justify-content:center}
+.card{--c:var(--k);width:clamp(48px,13vw,66px);height:calc(clamp(48px,13vw,66px)*1.48);border-radius:11px;border:4px solid #fff;position:relative;color:#fff;font-weight:900;user-select:none;flex:none;box-shadow:0 5px 12px rgba(0,0,0,.55);overflow:hidden;font-family:"Arial Black",Impact,sans-serif}
+.me .card{width:clamp(60px,18vw,86px);height:calc(clamp(60px,18vw,86px)*1.48)}
+.card.back{background:var(--k)}
+.oval{position:absolute;inset:18% -8%;border-radius:50%;transform:rotate(-28deg);display:flex;align-items:center;justify-content:center}
+.card.back .oval{background:var(--r)}
+.card.back span{transform:rotate(0);color:var(--y);font:italic 900 .72em/1 "Arial Black",sans-serif;font-size:clamp(10px,2.4vw,14px);text-shadow:2px 2px 0 #000;letter-spacing:1px}
+.card.face{background:var(--c)}
+.card.face .oval{background:#fff}
+.card.face b{color:var(--c);font-size:clamp(28px,7vw,44px);font-style:italic;transform:rotate(28deg);text-shadow:2px 2px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:1}
+.card.face b small{font-size:.26em;letter-spacing:1px;margin-top:3px;font-style:normal}
+.card.face i,.card.face u{position:absolute;font-style:normal;text-decoration:none;font-size:clamp(11px,2.8vw,15px);text-shadow:1px 1px 0 rgba(0,0,0,.4)}
 .card.face i{top:3px;left:5px}.card.face u{bottom:3px;right:5px;transform:rotate(180deg)}
-.card.face b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-.card.face em{position:absolute;bottom:20px;width:100%;text-align:center;font-size:11px;font-style:italic;letter-spacing:1px;background:rgba(0,0,0,.35)}
-.card.face::before{content:"";position:absolute;inset:14px 8px;background:rgba(255,255,255,.22);border-radius:50%;transform:rotate(25deg)}
-.clk{cursor:pointer}.clk:hover{transform:translateY(-6px)}
-.card.sel{transform:translateY(-14px);outline:3px solid var(--acc)}
-.center{display:flex;gap:26px;justify-content:center;align-items:center;margin:6px 0}
-.pile{text-align:center;font-size:12px}
-.pile .card{width:86px;height:124px;margin:0 auto 4px}
-.held .card{width:86px;height:124px}
-.status{text-align:center;font-size:17px;min-height:26px;background:rgba(0,0,0,.3);padding:8px;border-radius:12px}
-.log{font-size:12px;opacity:.75;text-align:center}
-.me{padding:10px;border-radius:16px;background:rgba(0,0,0,.25)}
-table{border-collapse:collapse;margin:auto}td,th{padding:4px 12px;text-align:center}
-.big{font-size:20px;letter-spacing:5px;font-weight:900;color:var(--acc)}
-</style></head><body><div id="app"></div>
+.card.k{--c:#1b1b1f}.card.r{--c:var(--r)}.card.y{--c:#f2c600}.card.g{--c:var(--g)}.card.bl{--c:var(--b)}
+.card.k .oval{background:linear-gradient(135deg,#ed1c24 25%,#ffde00 25% 50%,#2e9e4f 50% 75%,#0a66c2 75%)}
+.card.k b{color:#fff;-webkit-text-stroke:2px #000;text-shadow:none}
+.card.ghost{border:3px dashed rgba(255,255,255,.2);background:transparent;box-shadow:none}
+.clk{cursor:pointer;transition:transform .15s}.clk:hover{transform:translateY(-10px) scale(1.05)}
+.sel{transform:translateY(-18px)}.sel .card{outline:4px solid var(--y);outline-offset:2px}
+.center{display:flex;gap:34px;justify-content:center;align-items:center;margin:8px 0;flex-wrap:wrap;padding:22px;border-radius:50%/40%;background:radial-gradient(ellipse,rgba(255,255,255,.12),transparent 70%)}
+.pile{text-align:center;font-size:12px;font-weight:700;opacity:.95}
+.pile .card{width:clamp(76px,20vw,104px);height:calc(clamp(76px,20vw,104px)*1.48);margin:0 auto 8px}
+.pile .card.face b{font-size:clamp(44px,11vw,66px)}
+.held .card{box-shadow:0 0 24px var(--y),0 5px 12px rgba(0,0,0,.55)}
+.status{text-align:center;font-size:17px;font-weight:700;min-height:26px;background:rgba(0,0,0,.4);padding:11px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.15)}
+.log{font-size:12px;opacity:.7;text-align:center;line-height:1.6}
+.me{padding:14px;border-radius:22px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.12)}
+table{border-collapse:collapse;margin:auto;width:100%}td,th{padding:6px 10px;text-align:center}th{color:var(--y)}tr+tr td{border-top:1px solid rgba(255,255,255,.15)}
+.big{font-size:34px;letter-spacing:10px;font-weight:900;color:var(--y);text-shadow:3px 3px 0 #000;font-family:"Arial Black",sans-serif}
+</style>
+</head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ACT={7:'PEEK',8:'PEEK',9:'SPY',10:'SPY',11:'SWAP',12:'SWAP'};
-const COL=['linear-gradient(135deg,#a78bfa,#f472b6,#fbbf24)','#e53935','#fb8c00','#c9a100','#43a047','#00897b','#1e88e5','#3949ab','#5e6ac0','#8e24aa','#d81b60','#6d4c41','#00838f','#212121'];
-let db,ref,unsub,pid=null,S=null,sel=[],first=null,show={},peeked=false,msg='';
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const players=()=>Object.keys(S).filter(k=>k.startsWith('pn_')).map(k=>k.slice(3));
-const nm=p=>esc(S['pn_'+p]||'?');
-const face=c=>`<div class="card face" style="background:${COL[c]}"><i>${c}</i><b>${c}</b>${ACT[c]?`<em>${ACT[c]}</em>`:''}<u>${c}</u></div>`;
-const back='<div class="card back"><span>CABO</span></div>';
+const CL=v=>v==0||v==13?'k':['r','y','g','bl'][(v-1)%4];
+const ICON={PEEK:'PEEK',SPY:'SPY',SWAP:'SWAP'};
+const face=c=>`<div class="card face ${CL(c)}"><i>${c}</i><div class="oval"><b>${c}${ACT[c]?`<small>${ACT[c]}</small>`:''}</b></div><u>${c}</u></div>`;
+const back='<div class="card back"><div class="oval"><span>CABO</span></div></div>';
 const save=p=>ref.update(p);
 const log=t=>[...(S.log||[]),t].slice(-4);
 
@@ -133,8 +144,8 @@ function handHTML(p,mine){const h=S.hands[p],end=S.phase!=='play',my=S.order[S.t
     return`<div class="${cls}" ${att}>${vis?face(c):back}</div>`}).join('')+`</div>`}
 
 function render(){
-  if(!S||!S.phase){app.innerHTML=`<h1>CABO</h1><div class="panel"><input id="nm" placeholder="Dein Name" maxlength="14"><button data-a="create">Neuen Raum erstellen</button><input id="cd" placeholder="Raumcode der Freunde" maxlength="4" style="text-transform:uppercase"><button class="sec" data-a="join">Raum beitreten</button><div>${esc(msg)}</div></div>`;return}
-  if(S.phase=='lobby'){const ps=players();app.innerHTML=`<h1>CABO</h1><div class="panel"><div>Raumcode – schick ihn deinen Freunden:</div><div class="big" style="text-align:center">${esc(S.code)}</div>${ps.map(p=>`<div>🎴 ${nm(p)}${p==S.host?' (Host)':''}</div>`).join('')}${S.host==pid?`<button data-a="start" ${ps.length<2?'disabled':''}>Spiel starten (2–5 Spieler)</button>`:'<div>Warte auf den Host…</div>'}</div>`;return}
+  if(!S||!S.phase){app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><input id="nm" placeholder="Dein Name" maxlength="14"><button data-a="create">Neuen Raum erstellen</button><input id="cd" placeholder="Raumcode der Freunde" maxlength="4" style="text-transform:uppercase"><button class="sec" data-a="join">Raum beitreten</button><div>${esc(msg)}</div></div>`;return}
+  if(S.phase=='lobby'){const ps=players();app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="panel"><div>Raumcode – schick ihn deinen Freunden:</div><div class="big" style="text-align:center">${esc(S.code)}</div>${ps.map(p=>`<div>🎴 ${nm(p)}${p==S.host?' (Host)':''}</div>`).join('')}${S.host==pid?`<button data-a="start" ${ps.length<2?'disabled':''}>Spiel starten (2–5 Spieler)</button>`:'<div>Warte auf den Host…</div>'}</div>`;return}
   const my=S.order[S.turn]===pid&&S.phase==='play',cur=S.order[S.turn];
   let st='';
   if(S.phase=='play'){
@@ -143,7 +154,7 @@ function render(){
     else if(S.step=='hold')st=`Gezogene Karte: ${S.drawn.c}. Wähle 1 eigene Karte zum Tauschen (oder mehrere gleiche) und bestätige.`;
     else st={PEEK:'Peek: tippe eine eigene Karte an.',SPY:'Spy: tippe eine Karte eines Gegners an.',SWAP:'Swap: tippe erst eine eigene, dann eine gegnerische Karte.'}[S.act.t];
     if(S.caboBy)st=`🔔 ${nm(S.caboBy)} hat CABO gesagt! `+st}
-  const opps=S.order.filter(p=>p!=pid).map(p=>`<div class="seat ${p==cur&&S.phase=='play'?'turn':''}"><div class="name">${nm(p)} · ${S.scores[p]} P.</div>${handHTML(p,false)}</div>`).join('');
+  const opps=S.order.filter(p=>p!=pid).map(p=>`<div class="seat ${p==cur&&S.phase=='play'?'turn':''}"><div class="name" data-i="${nm(p).charAt(0).toUpperCase()}">${nm(p)} <small>${S.scores[p]} P.</small></div>${handHTML(p,false)}</div>`).join('');
   const top=S.discard[S.discard.length-1];
   let held='';if(my&&S.step=='hold'){held=`<div class="held pile">${face(S.drawn.c)}<div>in der Hand</div></div>`}
   let ctrl='';
@@ -152,11 +163,11 @@ function render(){
   if(!peeked&&S.phase=='play'&&S.round_peek!==0)ctrl+=`<button class="sec" data-a="peek2">👀 Meine 2 Karten merken</button>`;
   let over='';
   if(S.phase!='play'){const o=S.order;over=`<div class="panel" style="max-width:520px"><b style="text-align:center">${S.phase=='gameEnd'?'🏆 Spielende':'Runde '+S.round+' vorbei'}${S.kami?' – KAMIKAZE!':''}</b><table><tr><th></th><th>Karten</th><th>Runde</th><th>Gesamt</th></tr>${o.map(p=>`<tr><td>${nm(p)}</td><td>${S.sums[p]}</td><td>${S.rp[p]}</td><td>${S.scores[p]}</td></tr>`).join('')}</table>${S.phase=='gameEnd'?`<div style="text-align:center">Gewinner: <b>${nm(o.reduce((a,b)=>S.scores[a]<=S.scores[b]?a:b))}</b></div>`:''}${S.host==pid?`<button data-a="${S.phase=='gameEnd'?'again':'next'}">${S.phase=='gameEnd'?'Zurück zur Lobby':'Nächste Runde'}</button>`:'<div style="text-align:center">Warte auf den Host…</div>'}</div>`}
-  app.innerHTML=`<h1>CABO</h1><div class="opps">${opps}</div>
+  app.innerHTML=`<div class="logo"><span>CABO</span></div><div class="opps">${opps}</div>
   <div class="center"><div class="pile"><div class="${my&&S.step=='start'?'clk':''}" data-a="draw">${back}</div>Ziehstapel (${S.deck.length})</div>
   <div class="pile"><div class="${my&&S.step=='start'?'clk':''}" data-a="take">${top!==undefined?face(top):''}</div>Ablage</div>${held}</div>
   <div class="status">${st}</div>${over}
-  <div class="me ${my?'turn':''}"><div class="name" style="text-align:center">${nm(pid)} · ${S.scores[pid]} P.</div>${handHTML(pid,true)}<div class="row" style="margin-top:12px">${ctrl}</div></div>
+  <div class="me ${my?'turn':''}"><div class="name" data-i="${nm(pid).charAt(0).toUpperCase()}">${nm(pid)} <small>${S.scores[pid]} P.</small></div>${handHTML(pid,true)}<div class="row" style="margin-top:12px">${ctrl}</div></div>
   <div class="log">${(S.log||[]).map(esc).join('<br>')}</div>`;
 }
 
