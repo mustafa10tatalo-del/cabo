@@ -57,9 +57,9 @@ const back='<div class="card back"><span>CABO</span></div>';
 const save=p=>ref.update(p);
 const log=t=>[...(S.log||[]),t].slice(-4);
 
-function deal(starter){
+function deal(starter,order){const O=order||S.order;
   const deck=[];for(let v=1;v<=12;v++)for(let k=0;k<4;k++)deck.push(v);deck.push(0,0,13,13);shuffle(deck);
-  const hands={};S.order.forEach(p=>hands[p]=[deck.pop(),deck.pop(),deck.pop(),deck.pop()]);
+  const hands={};O.forEach(p=>hands[p]=[deck.pop(),deck.pop(),deck.pop(),deck.pop()]);
   return{phase:'play',hands,deck,discard:[deck.pop()],turn:starter,step:'start',drawn:null,act:null,caboBy:null,rp:{},log:['Neue Runde!']};
 }
 async function create(name){const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
@@ -103,7 +103,7 @@ document.addEventListener('click',async e=>{
     try{if(a=='create')await create(n);else await join(n,c)}catch(err){msg='Fehler: '+(err.message||err.code||err);render()}return}
   if(!S||!S.phase)return;
   const my=S.order&&S.order[S.turn]===pid&&S.phase==='play';
-  if(a=='start'){const o=shuffle(players());return save({order:o,round:1,scores:Object.fromEntries(o.map(p=>[p,0])),...deal(0)})}
+  if(a=='start'){const o=shuffle(players());return save({order:o,round:1,scores:Object.fromEntries(o.map(p=>[p,0])),...deal(0,o)})}
   if(a=='next'){peeked=false;return save({...deal(S.starter),round:S.round+1})}
   if(a=='again'){peeked=false;return save({phase:'lobby'})}
   if(a=='peek2'){peeked=true;S.hands[pid].slice(0,2).forEach((c,i)=>flash(pid+':'+i,1));return}
